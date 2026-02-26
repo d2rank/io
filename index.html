@@ -1,0 +1,783 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>آی‌استور | فروشگاه اکانت به سبک اپل</title>
+  <!-- فونت وزیر و فونت‌آسوم -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ===== RESET & VARIABLES ===== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Vazir', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      transition: background-color 0.3s ease, color 0.2s ease;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-color: #000; /* fallback */
+      color: #f5f5f7;
+      line-height: 1.5;
+    }
+
+    /* حالت شب (پیش‌فرض) */
+    body.dark-mode {
+      background-color: #000;
+      color: #f5f5f7;
+    }
+
+    /* حالت روز - متن تیره با پس‌زمینه روشن */
+    body.light-mode {
+      background-color: #f5f5f7;
+      color: #1d1d1f;
+    }
+
+    /* لینک‌ها بدون رنگ آبی پیش‌فرض */
+    a, button {
+      text-decoration: none;
+      color: inherit;
+      outline: none;
+    }
+
+    /* ===== HEADER (ثابت) ===== */
+    header {
+      position: sticky;
+      top: 0;
+      width: 100%;
+      z-index: 100;
+      background-color: inherit;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+      padding: 0.8rem 2rem;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .hamburger button {
+      background: none;
+      border: none;
+      font-size: 2rem;
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .hamburger button:hover {
+      transform: scale(1.05);
+    }
+
+    .logo img {
+      height: 44px;
+      width: auto;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+    }
+
+    .dark-toggle button {
+      background: none;
+      border: none;
+      font-size: 2rem;
+      color: inherit;
+      cursor: pointer;
+      transition: transform 0.2s;
+    }
+    .dark-toggle button:hover {
+      transform: scale(1.05);
+    }
+
+    /* ===== منوی همبرگری تمام‌صفحه ===== */
+    .menu-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100vh;
+      background-color: inherit;
+      backdrop-filter: blur(50px);
+      -webkit-backdrop-filter: blur(50px);
+      z-index: 99;
+      padding: 6rem 2rem 2rem;
+      overflow-y: auto;
+      transition: opacity 0.3s ease, visibility 0.3s;
+      opacity: 0;
+      visibility: hidden;
+    }
+    .menu-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 2.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .menu-col {
+      list-style: none;
+    }
+    .menu-col > li {
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+      font-size: 1.2rem;
+      border-bottom: 1px solid rgba(128,128,128,0.2);
+      padding-bottom: 0.5rem;
+    }
+    .submenu {
+      list-style: none;
+      margin-top: 0.75rem;
+      margin-right: 0.5rem;
+    }
+    .submenu li {
+      margin-bottom: 0.5rem;
+    }
+    .submenu li a {
+      opacity: 0.7;
+      font-size: 1rem;
+      transition: opacity 0.2s, transform 0.2s;
+      display: inline-block;
+    }
+    .submenu li a:hover {
+      opacity: 1;
+      transform: translateX(-5px);
+    }
+
+    /* ===== MAIN ===== */
+    main {
+      flex: 1;
+      padding: 2rem 1rem 3rem;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* ===== اسلایدر اصلی ===== */
+    .slider-wrapper {
+      position: relative;
+      margin: 2rem 0 2.5rem;
+      border-radius: 32px;
+      overflow: hidden;
+      background: #111;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    .slider {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      aspect-ratio: 16 / 9;
+      max-height: 500px;
+    }
+    .slider::-webkit-scrollbar {
+      display: none;
+    }
+
+    .slider img {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      object-fit: cover;
+      width: 100%;
+      height: 100%;
+    }
+
+    .slider-dim-label {
+      position: absolute;
+      bottom: 20px;
+      right: 25px;
+      background: rgba(0,0,0,0.6);
+      color: white;
+      padding: 0.5rem 1.2rem;
+      border-radius: 40px;
+      font-size: 0.9rem;
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .slider-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 20px;
+      background-color: rgba(128,128,128,0.5);
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .dot.active {
+      width: 28px;
+      background-color: #0071e3;
+    }
+
+    /* ===== دسته‌بندی (کاروسل) ===== */
+    .category-section {
+      margin: 3rem 0 2rem;
+    }
+
+    .category-carousel {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding: 0.5rem 0 1.5rem;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      justify-content: flex-start;
+    }
+    .category-carousel::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (min-width: 992px) {
+      .category-carousel {
+        justify-content: center;
+      }
+    }
+
+    .category-carousel button {
+      flex: 0 0 auto;
+      padding: 0.8rem 2rem;
+      border-radius: 40px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      background: transparent;
+      border: 1px solid currentColor;
+      color: inherit;
+      transition: all 0.2s ease;
+      scroll-snap-align: start;
+      backdrop-filter: blur(5px);
+    }
+
+    body.dark-mode .category-carousel button {
+      border-color: #3a3a3c;
+      color: #f5f5f7;
+    }
+    body.light-mode .category-carousel button {
+      border-color: #a1a1a6;
+      color: #1d1d1f;
+    }
+
+    .category-carousel button.active {
+      background: #0071e3;
+      border-color: #0071e3;
+      color: white !important;
+    }
+
+    /* ===== عنوان‌های بخش ===== */
+    .section-title {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      margin: 3.5rem 0 1.8rem;
+      text-align: center;
+    }
+
+    /* ===== گرید محصولات ===== */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 2rem 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .product-card {
+      border-radius: 24px;
+      padding: 1.2rem 1rem 1.5rem;
+      transition: transform 0.25s ease, box-shadow 0.3s ease;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(128,128,128,0.2);
+      display: flex;
+      flex-direction: column;
+      background: inherit;
+      color: inherit;
+      cursor: pointer;
+    }
+
+    .product-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 20px 30px rgba(0,0,0,0.3);
+    }
+
+    .product-image {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border-radius: 20px;
+      background: #333;
+      margin-bottom: 1rem;
+    }
+
+    .product-title {
+      font-weight: 600;
+      font-size: 1.1rem;
+      margin-bottom: 0.4rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .product-price {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #0071e3;
+      margin: 0.3rem 0 0.8rem;
+    }
+    .product-price small {
+      font-size: 0.9rem;
+      font-weight: 400;
+      margin-right: 4px;
+      opacity: 0.8;
+    }
+
+    .product-icons {
+      display: flex;
+      gap: 1.2rem;
+      justify-content: space-around;
+      border-top: 1px solid rgba(128,128,128,0.2);
+      padding-top: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .product-icons a {
+      color: inherit;
+      font-size: 1.3rem;
+      transition: transform 0.2s, color 0.2s;
+    }
+    .product-icons a:hover {
+      transform: scale(1.2);
+      color: #0071e3;
+    }
+
+    /* ===== کاروسل بنر ===== */
+    .banner-carousel {
+      display: flex;
+      gap: 1.5rem;
+      overflow-x: auto;
+      padding: 1rem 0 2rem;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+    .banner-carousel::-webkit-scrollbar {
+      display: none;
+    }
+    @media (min-width: 992px) {
+      .banner-carousel {
+        justify-content: center;
+      }
+    }
+
+    .banner-item {
+      flex: 0 0 auto;
+      width: 300px;
+      height: 180px;
+      border-radius: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      font-weight: bold;
+      color: white;
+      scroll-snap-align: start;
+      background-size: cover;
+      background-position: center;
+      box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+      transition: transform 0.3s;
+    }
+    .banner-item:hover {
+      transform: scale(1.02);
+    }
+    .banner-item a {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0,0,0,0.2);
+      border-radius: inherit;
+    }
+
+    /* رنگ‌بندی بنرها */
+    .banner-item:nth-child(1) { background-image: linear-gradient(135deg, #667eea, #764ba2); }
+    .banner-item:nth-child(2) { background-image: linear-gradient(135deg, #f093fb, #f5576c); }
+    .banner-item:nth-child(3) { background-image: linear-gradient(135deg, #4facfe, #00f2fe); }
+    .banner-item:nth-child(4) { background-image: linear-gradient(135deg, #43e97b, #38f9d7); }
+
+    /* ===== فوتر (غیر ثابت) ===== */
+    footer {
+      background-color: inherit;
+      border-top: 1px solid rgba(128,128,128,0.2);
+      padding: 3rem 2rem 2rem;
+      margin-top: 3rem;
+    }
+
+    .footer-content {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 2.5rem;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 4rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .footer-col a, .footer-col span {
+      color: inherit;
+      opacity: 0.7;
+      transition: opacity 0.2s;
+      font-size: 1rem;
+    }
+    .footer-col a:hover {
+      opacity: 1;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 1.8rem;
+      font-size: 1.8rem;
+    }
+
+    .trust-badges {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+    .trust-badges img {
+      height: 45px;
+      width: auto;
+      background: white;
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+
+    @media (max-width: 768px) {
+      .footer-content {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .footer-links {
+        flex-direction: column;
+        gap: 2rem;
+        width: 100%;
+      }
+    }
+
+    /* انیمیشن‌های اضافه */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .product-card {
+      animation: fadeInUp 0.5s ease backwards;
+    }
+  </style>
+</head>
+<body class="dark-mode">
+  <header>
+    <div class="header-inner">
+      <div class="hamburger">
+        <button id="menuToggle"><i class="fas fa-bars"></i></button>
+      </div>
+      <div class="logo">
+        <img src="https://placehold.co/140x44/0071e3/white?text=iSTORE" alt="iStore">
+      </div>
+      <div class="dark-toggle">
+        <button id="themeToggle"><i class="fas fa-moon"></i></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- منوی کشویی تمام‌صفحه -->
+  <div class="menu-overlay" id="menuOverlay">
+    <div class="menu-grid">
+      <ul class="menu-col"><li><a href="#">آیفون</a><ul class="submenu"><li><a href="#">آیفون ۱۵</a></li><li><a href="#">آیفون ۱۴</a></li><li><a href="#">آیفون ۱۳</a></li><li><a href="#">آیفون SE</a></li><li><a href="#">اکسسوری</a></li></ul></li></ul>
+      <ul class="menu-col"><li><a href="#">مک</a><ul class="submenu"><li><a href="#">مک‌بوک پرو</a></li><li><a href="#">مک‌بوک ایر</a></li><li><a href="#">آی‌مک</a></li><li><a href="#">مک استودیو</a></li><li><a href="#">مک مینی</a></li></ul></li></ul>
+      <ul class="menu-col"><li><a href="#">آیپد</a><ul class="submenu"><li><a href="#">آیپد پرو</a></li><li><a href="#">آیپد ایر</a></li><li><a href="#">آیپد نسل ۱۰</a></li><li><a href="#">آیپد مینی</a></li><li><a href="#">کیبورد</a></li></ul></li></ul>
+      <ul class="menu-col"><li><a href="#">واچ</a><ul class="submenu"><li><a href="#">واچ سری ۹</a></li><li><a href="#">واچ اولترا</a></li><li><a href="#">واچ SE</a></li><li><a href="#">بندها</a></li><li><a href="#">مغناطیسی</a></li></ul></li></ul>
+      <ul class="menu-col"><li><a href="#">ایرپادز</a><ul class="submenu"><li><a href="#">ایرپادز پرو ۲</a></li><li><a href="#">ایرپادز نسل ۳</a></li><li><a href="#">ایرپادز مکس</a></li><li><a href="#">کیف شارژ</a></li><li><a href="#">سیلیکونی</a></li></ul></li></ul>
+      <ul class="menu-col"><li><a href="#">اکانت بازی</a><ul class="submenu"><li><a href="#">فیفا ۲۴</a></li><li><a href="#">پابجی</a></li><li><a href="#">کالاف دیوتی</a></li><li><a href="#">GTA V</a></li><li><a href="#">اسپاتیفای</a></li></ul></li></ul>
+      <ul class="menu-col"><li><a href="#">تلویزیون</a><ul class="submenu"><li><a href="#">اپل تی‌وی ۴K</a></li><li><a href="#">سریال‌ها</a></li><li><a href="#">فیلم‌ها</a></li><li><a href="#">Apple TV+</a></li><li><a href="#">کودکان</a></li></ul></li></ul>
+      <ul class="menu-col"><li><a href="#">هدفون</a><ul class="submenu"><li><a href="#">بیتس</a></li><li><a href="#">سونی</a></li><li><a href="#">بوز</a></li><li><a href="#">سنهایزر</a></li><li><a href="#">اپل</a></li></ul></li></ul>
+      <ul class="menu-col"><li><a href="#">کیس</a><ul class="submenu"><li><a href="#">سیلیکونی</a></li><li><a href="#">چرمی</a></li><li><a href="#">پلی کربنات</a></li><li><a href="#">ضد ضربه</a></li><li><a href="#">کاور کتابی</a></li></ul></li></ul>
+      <ul class="menu-col"><li><a href="#">خدمات</a><ul class="submenu"><li><a href="#">آی‌کلاد</a></li><li><a href="#">Apple Music</a></li><li><a href="#">Apple Arcade</a></li><li><a href="#">Apple Pay</a></li><li><a href="#">گارانتی</a></li></ul></li></ul>
+    </div>
+  </div>
+
+  <main>
+    <div class="container">
+      <!-- اسلایدر اصلی با دات و برچسب -->
+      <div class="slider-wrapper">
+        <div class="slider" id="mainSlider">
+          <img src="https://picsum.photos/id/1043/1280/720" alt="slide 1">
+          <img src="https://picsum.photos/id/1044/1280/720" alt="slide 2">
+          <img src="https://picsum.photos/id/1045/1280/720" alt="slide 3">
+          <img src="https://picsum.photos/id/1047/1280/720" alt="slide 4">
+          <img src="https://picsum.photos/id/1050/1280/720" alt="slide 5">
+        </div>
+        <div class="slider-dim-label">📷 1280x720</div>
+        <div class="slider-dots" id="sliderDots">
+          <span class="dot active" data-index="0"></span>
+          <span class="dot" data-index="1"></span>
+          <span class="dot" data-index="2"></span>
+          <span class="dot" data-index="3"></span>
+          <span class="dot" data-index="4"></span>
+        </div>
+      </div>
+
+      <!-- دسته‌بندی (8 دکمه) -->
+      <div class="category-section">
+        <div class="category-carousel" id="categoryFilter">
+          <button class="active" data-category="all">همه</button>
+          <button data-category="fifa">فیفا</button>
+          <button data-category="pubg">پابجی</button>
+          <button data-category="cod">کالاف دیوتی</button>
+          <button data-category="gta">GTA</button>
+          <button data-category="apple">اپل آیدی</button>
+          <button data-category="spotify">اسپاتیفای</button>
+          <button data-category="netflix">نتفلیکس</button>
+        </div>
+      </div>
+
+      <!-- بخش‌های محصول -->
+      <h2 class="section-title">✨ جدیدترین اکانت‌ها</h2>
+      <div class="product-grid" id="newProductsGrid"></div>
+
+      <!-- کاروسل بنر اول -->
+      <div class="banner-carousel">
+        <div class="banner-item"><a href="#">بنر ۱</a></div>
+        <div class="banner-item"><a href="#">بنر ۲</a></div>
+        <div class="banner-item"><a href="#">بنر ۳</a></div>
+        <div class="banner-item"><a href="#">بنر ۴</a></div>
+      </div>
+
+      <h2 class="section-title">🔥 برترین اکانت‌ها</h2>
+      <div class="product-grid" id="bestProductsGrid"></div>
+
+      <h2 class="section-title">⚡ اکانت‌های متوسط</h2>
+      <!-- کاروسل بنر دوم -->
+      <div class="banner-carousel">
+        <div class="banner-item"><a href="#">بنر ویژه ۱</a></div>
+        <div class="banner-item"><a href="#">بنر ویژه ۲</a></div>
+        <div class="banner-item"><a href="#">بنر ویژه ۳</a></div>
+        <div class="banner-item"><a href="#">بنر ویژه ۴</a></div>
+      </div>
+      <div class="product-grid" id="mediumProductsGrid"></div>
+
+      <h2 class="section-title">💸 اکانت‌های ارزان</h2>
+      <div class="product-grid" id="cheapProductsGrid"></div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-links">
+        <div class="footer-col">
+          <a href="#">ایمیل: support@istore.ir</a>
+          <a href="#">ارتباط: ۰۲۱-۱۲۳۴۵۶۷۸</a>
+          <a href="#">تماس: ۰۹۱۲-۱۲۳۴۵۶۷</a>
+        </div>
+        <div class="footer-col">
+          <span>شبکه‌های اجتماعی</span>
+          <div class="social-icons">
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-telegram"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-whatsapp"></i></a>
+          </div>
+        </div>
+      </div>
+      <div class="trust-badges">
+        <img src="https://placehold.co/90x45/2e7d32/white?text=enamad" alt="نماد">
+        <img src="https://placehold.co/90x45/0277bd/white?text=zarrin" alt="درگاه">
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function() {
+      // ========== حالت شب/روز ==========
+      const body = document.body;
+      const themeToggle = document.getElementById('themeToggle');
+      themeToggle.addEventListener('click', () => {
+        if (body.classList.contains('dark-mode')) {
+          body.classList.replace('dark-mode', 'light-mode');
+          themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+        } else {
+          body.classList.replace('light-mode', 'dark-mode');
+          themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+        }
+      });
+
+      // ========== منوی همبرگر ==========
+      const menuToggle = document.getElementById('menuToggle');
+      const menuOverlay = document.getElementById('menuOverlay');
+      menuToggle.addEventListener('click', () => {
+        menuOverlay.classList.toggle('open');
+        menuToggle.innerHTML = menuOverlay.classList.contains('open') ? '<i class="fas fa-times"></i>' : '<i class="fas fa-bars"></i>';
+      });
+      document.querySelectorAll('.menu-overlay a').forEach(link => {
+        link.addEventListener('click', () => {
+          menuOverlay.classList.remove('open');
+          menuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+        });
+      });
+
+      // ========== اسلایدر دات ==========
+      const slider = document.getElementById('mainSlider');
+      const dots = document.querySelectorAll('.dot');
+      function updateActiveDot() {
+        if (!slider) return;
+        const scrollPos = slider.scrollLeft;
+        const slideWidth = slider.clientWidth;
+        const activeIndex = Math.round(scrollPos / slideWidth);
+        dots.forEach((dot, idx) => {
+          dot.classList.toggle('active', idx === activeIndex);
+        });
+      }
+      slider.addEventListener('scroll', () => requestAnimationFrame(updateActiveDot));
+      dots.forEach(dot => {
+        dot.addEventListener('click', (e) => {
+          const index = e.target.dataset.index;
+          if (slider) {
+            const slideWidth = slider.clientWidth;
+            slider.scrollTo({ left: index * slideWidth, behavior: 'smooth' });
+          }
+        });
+      });
+      window.addEventListener('resize', updateActiveDot);
+      setTimeout(updateActiveDot, 200);
+
+      // ========== تولید ۶۵ محصول ==========
+      const categories = ['fifa', 'pubg', 'cod', 'gta', 'apple', 'spotify', 'netflix'];
+      const titles = {
+        fifa: ['اکانت فیفا ۲۴ اولترا', 'فیفا ۲۳ + پلیر', 'فیفا ۲۲ ویژه', 'فیفا ۲۴ پرومو'],
+        pubg: ['پابجی کرونیکل', 'پابجی همراه لباس', 'پابجی رنک استار', 'پابجی حرفه‌ای'],
+        cod: ['کالاف دیوتی MW3', 'کالاف وارزون', 'کالاف دیوتی سرد', 'کالاف دیوتی CP'],
+        gta: ['GTA V پریمیوم', 'GTA V پولدار', 'GTA V داستانی', 'GTA V آنلاین'],
+        apple: ['اپل آیدی امریکا', 'اپل آیدی + موزیک', 'اپل آیدی کانادا', 'آی‌کلاد ۲۰۰گیگ'],
+        spotify: ['اسپاتیفای ۱ ساله', 'اسپاتیفای فمیلی', 'اسپاتیفای دانشجویی', 'اسپاتیفای پریمیوم'],
+        netflix: ['نتفلیکس ۴K', 'نتفلیکس ۱ ماهه', 'نتفلیکس ترکی', 'نتفلیکس برزیلی']
+      };
+      const images = [1015, 1018, 1043, 1084, 110, 112, 200, 300, 400, 500];
+      const rand = arr => arr[Math.floor(Math.random() * arr.length)];
+
+      let products = [];
+      for (let i = 1; i <= 65; i++) {
+        let cat = rand(categories);
+        let title = rand(titles[cat]) + ' ' + i;
+        let price = Math.floor(Math.random() * 1500) + 90;
+        let imageId = images[i % images.length];
+        let iconSet = [
+          'fab fa-whatsapp',
+          'fab fa-telegram',
+          'fas fa-microchip',
+          'fas fa-gamepad'
+        ];
+        if (i % 3 === 0) iconSet[2] = 'fas fa-cloud';
+        if (i % 5 === 0) iconSet[3] = 'fas fa-bolt';
+        if (i % 7 === 0) iconSet[3] = 'fas fa-headphones';
+        products.push({
+          id: i,
+          title: title,
+          price: price,
+          category: cat,
+          image: `https://picsum.photos/id/${imageId}/300/300`,
+          icons: iconSet,
+          isNew: i % 5 === 0 || i < 12,
+          tier: price > 800 ? 'best' : (price > 400 ? 'medium' : 'cheap')
+        });
+      }
+
+      function renderProducts(containerId, productList) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        productList.slice(0, 14).forEach(p => {
+          const card = document.createElement('div');
+          card.className = 'product-card';
+          card.setAttribute('onclick', "window.location='#';"); // لینک به محصول
+          const iconsHtml = p.icons.map((ic, idx) => {
+            let link = '#';
+            if (ic.includes('whatsapp')) link = 'https://wa.me/1234567890';
+            if (ic.includes('telegram')) link = 'https://t.me/istore';
+            return `<a href="${link}" target="_blank" onclick="event.stopPropagation();"><i class="${ic}"></i></a>`;
+          }).join('');
+          card.innerHTML = `
+            <img class="product-image" src="${p.image}" alt="${p.title}" loading="lazy">
+            <div class="product-title">${p.title}</div>
+            <div class="product-price">${p.price.toLocaleString()} <small>تومان</small></div>
+            <div class="product-icons">${iconsHtml}</div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      function renderAll() {
+        renderProducts('newProductsGrid', products.filter(p => p.isNew));
+        renderProducts('bestProductsGrid', products.filter(p => p.tier === 'best'));
+        renderProducts('mediumProductsGrid', products.filter(p => p.tier === 'medium'));
+        renderProducts('cheapProductsGrid', products.filter(p => p.tier === 'cheap'));
+      }
+      renderAll();
+
+      // فیلتر دسته‌بندی برای بخش جدیدترین
+      const categoryBtns = document.querySelectorAll('#categoryFilter button');
+      categoryBtns.forEach(btn => {
+        btn.addEventListener('click', function() {
+          categoryBtns.forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          const cat = this.dataset.category;
+          let filtered;
+          if (cat === 'all') {
+            filtered = products.filter(p => p.isNew);
+          } else {
+            filtered = products.filter(p => p.category === cat && p.isNew);
+          }
+          renderProducts('newProductsGrid', filtered);
+        });
+      });
+
+      // تنظیم آیکون تم اولیه
+      if (body.classList.contains('dark-mode')) {
+        themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+      } else {
+        themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+      }
+    })();
+  </script>
+</body>
+</html>
+```
